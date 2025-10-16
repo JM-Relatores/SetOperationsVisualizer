@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Set Operations Visualizer</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/11072/11072777.png" sizes="128x128">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Modern color palette */
+            --primary: #4E79A7;  /* Soft Blue */
+            --primary-dark: #3A5F8A;
+            --primary-light: #A5C4E8;
+            --secondary: #E15759;  /* Coral Red */
+            --secondary-dark: #C93C3E;
+            --secondary-light: #F8C9CA;
+            --accent: #59A14F;  /* Leaf Green */
+            --accent-light: #C4E0BF;
+            --neutral-900: #2C3E50;  /* Navy */
+            --neutral-800: #34495E;
+            --neutral-700: #7F8C8D;  /* Gray */
+            --neutral-600: #95A5A6;
+            --neutral-500: #BDC3C7;
+            --neutral-400: #ECF0F1;
+            --neutral-300: #F5F7FA;
+            --neutral-200: #F8F9FA;
+            --neutral-100: #FFFFFF;
+            
+            /* Venn diagram colors */
+            --set-a: rgba(78, 121, 167, 0.6);
+            --set-b: rgba(225, 87, 89, 0.6);
+            --intersection: rgba(89, 161, 79, 0.7);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: var(--neutral-300);
+            color: var(--neutral-900);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            color: white;
+        }
+
+        .app-header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .app-header p {
+            margin-top: 0.75rem;
+            font-size: 1.125rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            background: linear-gradient(to right, var(--primary-light), white);
+            border-bottom: 1px solid var(--neutral-400);
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            color: var(--neutral-900);
+        }
+
+        .card-header h2 i {
+            margin-right: 0.75rem;
+            color: var(--primary);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--neutral-800);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--neutral-500);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(78, 121, 167, 0.2);
+        }
+
+        .help-text {
+            display: block;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--neutral-700);
+        }
+
+        .operations {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn i {
+            margin-right: 0.5rem;
+        }
+
+        .operations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .operation-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 0.5rem;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid var(--neutral-400);
+            background-color: white;
+            text-align: center;
+            min-height: 80px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .operation-btn i {
+            margin-right: 0;
+            margin-bottom: 0.5rem;
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+
+        .operation-btn:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(78, 121, 167, 0.15);
+        }
+
+        .operation-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .operation-btn .operation-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .operation-btn .operation-symbol {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        #venn-diagram {
+            width: 100%;
+            height: 400px;
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid var(--neutral-400);
+        }
+
+        .visualizer-container {
+            position: relative;
+        }
+
+        .legend {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            background-color: rgba(255,255,255,0.95);
+            border-radius: 10px;
+            padding: 1rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid var(--neutral-400);
+            backdrop-filter: blur(5px);
+        }
+
+        .legend-title {
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--neutral-800);
+            display: flex;
+            align-items: center;
+        }
+
+        .legend-title i {
+            margin-right: 0.5rem;
+            color: var(--primary);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            background-color: rgba(255,255,255,0.7);
+            transition: all 0.2s ease;
+        }
+
+        .legend-item:hover {
+            background-color: white;
+            transform: translateX(3px);
+        }
+
+        .legend-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+            border: 2px solid;
+            flex-shrink: 0;
+        }
+
+        .set-a-color {
+            background-color: var(--set-a);
+            border-color: var(--primary);
+        }
+
+        .set-b-color {
+            background-color: var(--set-b);
+            border-color: var(--secondary);
+        }
+
+        .result-color {
+            background-color: var(--intersection);
+            border-color: var(--accent);
+        }
+
+        .legend-label {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .result-color {
+            background-color: var(--intersection);
+            border-color: var(--accent);
+        }
+
+        .results {
+            padding: 1.5rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-top: 1.5rem;
+            border: 1px solid var(--neutral-400);
+        }
+
+        .results h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: var(--neutral-900);
+            display: flex;
+            align-items: center;
+        }
+
+        .results h3 i {
+            margin-right: 0.75rem;
+            color: var(--primary);
+        }
+
+        .math-notation {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+            padding: 1rem;
+            background-color: var(--neutral-200);
+            border-left: 4px solid var(--primary);
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .result-item {
+            padding: 1rem;
+            background-color: var(--neutral-200);
+            border-radius: 8px;
+            border: 1px solid var(--neutral-400);
+        }
+
+        .result-item strong {
+            color: var(--neutral-800);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .cardinality-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--accent);
+            color: white;
+            border-radius: 50px;
+            padding: 0.25rem 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .tab-container {
+            margin-top: 1.5rem;
+        }
+
+        .tab-buttons {
+            display: flex;
+            border-bottom: 1px solid var(--neutral-400);
+            margin-bottom: 1rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--neutral-700);
+            position: relative;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 1.5rem;
+            background-color: white;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .definition {
+            background-color: var(--neutral-200);
+            padding: 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .definition h3 {
+            margin-top: 0;
+            margin-bottom: 0.75rem;
+            color: var(--neutral-900);
+            display: flex;
+            align-items: center;
+        }
+
+        .definition h3 i {
+            margin-right: 0.75rem;
+            color: var(--primary);
+        }
+
+        code {
+            background-color: var(--neutral-300);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: var(--primary-dark);
+        }
+
+        /* Venn diagram elements */
+        .set-circle {
+            stroke-width: 2;
+        }
+
+        .result-area {
+            /* opacity: 0.85; */ /* Removed or commented out */
+            stroke: var(--neutral-900);
+            stroke-width: 2;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .operations {
+                flex-direction: column;
+            }
+            
+            .operation-btn {
+                width: 100%;
+            }
+              .visualizer-container {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .legend {
+        position: static;
+        margin-top: 1rem;
+        width: 100%;
+        backdrop-filter: none;
+        box-shadow: none;
+        border: 1px solid var(--neutral-400);
+        order: 2; /* Ensures it appears after the diagram */
+    }
+    
+    #venn-diagram {
+        order: 1; /* Ensures it appears before the legend */
+        margin-bottom: 1rem;
+         height: 300px;
+    }
+    
+    .legend-title {
+        justify-content: center;
+    }
+    
+    .legend-items {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+    }
+    
+    .legend-item {
+        margin-bottom: 0;
+        min-width: 120px;
+    }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <h1>Set Operations Visualizer</h1>
+            <p>Explore mathematical set operations with interactive Venn diagrams</p>
+        </header>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-pencil-alt"></i> Define Your Sets</h2>
+            </div>
+            <div class="card-body">
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="setA">Set A (comma separated values)</label>
+                        <input type="text" id="setA" placeholder="e.g., 1, 2, 3, 4" value="1, 2, 3, 4, 5">
+                        <span class="help-text">Enter elements separated by commas</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="setB">Set B (comma separated values)</label>
+                        <input type="text" id="setB" placeholder="e.g., 3, 4, 5, 6" value="4, 5, 6, 7, 8">
+                        <span class="help-text">Enter elements separated by commas</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="universalSet">Universal Set (optional)</label>
+                    <input type="text" id="universalSet" placeholder="e.g., 1, 2, 3, 4, 5, 6, 7, 8, 9, 10" value="1, 2, 3, 4, 5, 6, 7, 8, 9, 10">
+                    <span class="help-text">Define the universal set for complement operations</span>
+                </div>
+                
+                <div class="operations">
+                    <button class="operation-btn" onclick="performOperation('union')"> Union (A ∪ B)</button>
+                    <button class="operation-btn" onclick="performOperation('intersection')"> Intersection (A ∩ B)</button>
+                    <button class="operation-btn" onclick="performOperation('difference')"> Difference (A - B)</button>
+                    <button class="operation-btn" onclick="performOperation('symmetricDifference')"> Symmetric Difference (A △ B)</button>
+                    <button class="operation-btn" onclick="performOperation('complementA')"> Complement of A (A')</button>
+                    <button class="operation-btn" onclick="performOperation('complementB')"> Complement of B (B')</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="visualizer-container">
+                    <svg id="venn-diagram" viewBox="0 0 400 300"></svg>
+                    <div class="legend">
+                        <div class="legend-title">
+                            <i class="fas fa-map"></i>
+                            <span>Diagram Legend</span>
+                        </div>
+                        <div class="legend-items">
+                            <div class="legend-item">
+                                <div class="legend-color set-a-color"></div>
+                                <span class="legend-label">Set A</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color set-b-color"></div>
+                                <span class="legend-label">Set B</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color result-color"></div>
+                                <span class="legend-label">Operation Result</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="results" id="result-container">
+                    <h3><i class="fas fa-poll-h"></i> Result: <span id="operation-type"></span></h3>
+                    <div class="math-notation" id="math-notation"></div>
+                    
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <strong>Set A</strong>
+                            <span id="setA-display" class="result-value"></span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Set B</strong>
+                            <span id="setB-display" class="result-value"></span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Result</strong>
+                            <span id="result-display" class="result-value"></span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Cardinality <span class="cardinality-badge" id="cardinality"></span></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-book-open"></i> Set Theory Reference</h2>
+            </div>
+            <div class="card-body">
+                <div class="tab-container">
+                    <div class="tab-buttons">
+                        <button class="tab-btn active" onclick="openTab(event, 'definitions')">Definitions</button>
+                        <button class="tab-btn" onclick="openTab(event, 'operations-info')">Operations</button>
+                        <button class="tab-btn" onclick="openTab(event, 'properties')">Properties</button>
+                    </div>
+                    
+                    <div id="definitions" class="tab-content active">
+                        <div class="definition">
+                            <h3><i class="fas fa-question-circle"></i> What is a Set?</h3>
+                            <p>A set is a well-defined collection of distinct objects. The objects in a set are called elements or members.</p>
+                            <p>Sets are usually denoted by capital letters (A, B, C, ...) and their elements are enclosed within curly braces { }.</p>
+                            <p>For example: A = {1, 2, 3, 4, 5}</p>
+                        </div>
+                        
+                        <div class="definition">
+                            <h3><i class="fas fa-list-ul"></i> Types of Sets</h3>
+                            <ul>
+                                <li><strong>Empty Set (∅)</strong>: A set with no elements</li>
+                                <li><strong>Singleton Set</strong>: A set with exactly one element</li>
+                                <li><strong>Finite Set</strong>: A set with a finite number of elements</li>
+                                <li><strong>Infinite Set</strong>: A set with an infinite number of elements</li>
+                                <li><strong>Universal Set (U)</strong>: The set that contains all elements relevant to a particular context</li>
+                            </ul>
+                        </div>
+
+                        <div class="definition">
+                            <h3><i class="fas fa-ruler-combined"></i> Set Representation</h3>
+                            <p>Sets can be represented in different ways:</p>
+                            <ul>
+                                <li><strong>Roster Method</strong>: Listing all elements, e.g., A = {1, 2, 3, 4, 5}</li>
+                                <li><strong>Set Builder Notation</strong>: Defining a property that elements must satisfy, e.g., A = {x | x is a positive integer less than 6}</li>
+                                <li><strong>Venn Diagrams</strong>: Visual representation using circles within a rectangle</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div id="operations-info" class="tab-content">
+                        <div class="definition">
+                            <h3><i class="fas fa-object-group"></i> Union (A ∪ B)</h3>
+                            <p>The union of sets A and B is the set of elements that are in A, in B, or in both A and B.</p>
+                            <p><code>A ∪ B = {x | x ∈ A or x ∈ B}</code></p>
+                        </div>
+                        
+                        <div class="definition">
+                            <h3><i class="fas fa-object-ungroup"></i> Intersection (A ∩ B)</h3>
+                            <p>The intersection of sets A and B is the set of elements that are in both A and B.</p>
+                            <p><code>A ∩ B = {x | x ∈ A and x ∈ B}</code></p>
+                        </div>
+                        
+                        <div class="definition">
+                            <h3><i class="fas fa-minus"></i> Difference (A - B)</h3>
+                            <p>The difference between sets A and B is the set of elements that are in A but not in B.</p>
+                            <p><code>A - B = {x | x ∈ A and x ∉ B}</code></p>
+                        </div>
+
+                        <div class="definition">
+                            <h3><i class="fas fa-exchange-alt"></i> Symmetric Difference (A △ B)</h3>
+                            <p>The symmetric difference of sets A and B is the set of elements that are in either A or B but not in their intersection.</p>
+                            <p><code>A △ B = (A - B) ∪ (B - A) = (A ∪ B) - (A ∩ B)</code></p>
+                        </div>
+                    
+                        <div class="definition">
+                            <h3><i class="fas fa-not-equal"></i> Complement (A')</h3>
+                            <p>The complement of a set A is the set of elements in the universal set that are not in A.</p>
+                            <p><code>A' = {x | x ∈ U and x ∉ A}</code> where U is the universal set</p>
+                        </div>
+                    </div>
+                    
+                    <div id="properties" class="tab-content">
+                        <div class="definition">
+                            <h3><i class="fas fa-object-group"></i> Properties of Union</h3>
+                            <ul>
+                                <li><strong>Commutative</strong>: A ∪ B = B ∪ A</li>
+                                <li><strong>Associative</strong>: (A ∪ B) ∪ C = A ∪ (B ∪ C)</li>
+                                <li><strong>Identity</strong>: A ∪ ∅ = A</li>
+                                <li><strong>Idempotent</strong>: A ∪ A = A</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="definition">
+                            <h3><i class="fas fa-object-ungroup"></i> Properties of Intersection</h3>
+                            <ul>
+                                <li><strong>Commutative</strong>: A ∩ B = B ∩ A</li>
+                                <li><strong>Associative</strong>: (A ∩ B) ∩ C = A ∩ (B ∩ C)</li>
+                                <li><strong>Identity</strong>: A ∩ U = A (where U is the universal set)</li>
+                                <li><strong>Idempotent</strong>: A ∩ A = A</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="definition">
+                            <h3><i class="fas fa-sitemap"></i> Distributive Properties</h3>
+                            <ul>
+                                <li>A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C)</li>
+                                <li>A ∪ (B ∩ C) = (A ∪ B) ∩ (A ∪ C)</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="definition">
+                            <h3><i class="fas fa-balance-scale-left"></i> De Morgan's Laws</h3>
+                            <ul>
+                                <li>(A ∪ B)' = A' ∩ B'</li>
+                                <li>(A ∩ B)' = A' ∪ B'</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize SVG elements
+        const svg = document.getElementById('venn-diagram');
+        createVennDiagram();
+        
+        // Default operation on load
+        window.onload = function() {
+            performOperation('union');
+        };
+        
+        function createVennDiagram() {
+
+            
+            // Clear existing SVG content
+            svg.innerHTML = '';
+            
+            // Create universal set rectangle
+            const universeRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            universeRect.setAttribute('x', '10');
+            universeRect.setAttribute('y', '10');
+            universeRect.setAttribute('width', '380');
+            universeRect.setAttribute('height', '280');
+            universeRect.setAttribute('fill', 'var(--neutral-200)');
+            universeRect.setAttribute('stroke', 'var(--neutral-700)');
+            universeRect.setAttribute('stroke-width', '2');
+            svg.appendChild(universeRect);
+            
+            // Create text for "U" (Universal Set)
+            const uText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            uText.setAttribute('x', '20');
+            uText.setAttribute('y', '30');
+            uText.setAttribute('font-family', 'Times New Roman');
+            uText.setAttribute('font-style', 'italic');
+            uText.setAttribute('font-size', '16');
+            uText.setAttribute('fill', 'var(--neutral-900)');
+            uText.textContent = 'U';
+            svg.appendChild(uText);
+            
+            // Create Set A circle
+            const circleA = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circleA.setAttribute('cx', '160');
+            circleA.setAttribute('cy', '150');
+            circleA.setAttribute('r', '100');
+            circleA.setAttribute('fill', 'var(--set-a)');
+            circleA.setAttribute('stroke', 'var(--primary)');
+            circleA.setAttribute('stroke-width', '2');
+            circleA.setAttribute('class', 'set-circle');
+            circleA.setAttribute('id', 'circle-A');
+            svg.appendChild(circleA);
+            
+            // Create text for "A"
+            const textA = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            textA.setAttribute('x', '110');
+            textA.setAttribute('y', '150');
+            textA.setAttribute('font-family', 'Times New Roman');
+            textA.setAttribute('font-style', 'italic');
+            textA.setAttribute('font-size', '20');
+            textA.setAttribute('fill', 'var(--primary-dark)');
+            textA.setAttribute('font-weight', 'bold');
+            textA.textContent = 'A';
+            svg.appendChild(textA);
+            
+            // Create Set B circle
+            const circleB = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circleB.setAttribute('cx', '240');
+            circleB.setAttribute('cy', '150');
+            circleB.setAttribute('r', '100');
+            circleB.setAttribute('fill', 'var(--set-b)');
+            circleB.setAttribute('stroke', 'var(--secondary)');
+            circleB.setAttribute('stroke-width', '2');
+            circleB.setAttribute('class', 'set-circle');
+            circleB.setAttribute('id', 'circle-B');
+            svg.appendChild(circleB);
+            
+            // Create text for "B"
+            const textB = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            textB.setAttribute('x', '290');
+            textB.setAttribute('y', '150');
+            textB.setAttribute('font-family', 'Times New Roman');
+            textB.setAttribute('font-style', 'italic');
+            textB.setAttribute('font-size', '20');
+            textB.setAttribute('fill', 'var(--secondary-dark)');
+            textB.setAttribute('font-weight', 'bold');
+            textB.textContent = 'B';
+            svg.appendChild(textB);
+        }
+        
+        function performOperation(operation) {
+            // Get set values from inputs
+            const setAInput = document.getElementById('setA').value;
+            const setBInput = document.getElementById('setB').value;
+            const universalSetInput = document.getElementById('universalSet').value;
+            
+            // Parse inputs into actual sets
+            const setA = parseSet(setAInput);
+            const setB = parseSet(setBInput);
+            const universalSet = parseSet(universalSetInput);
+            
+            // Perform the selected operation
+            let result = new Set();
+            let operationName = '';
+            let mathNotation = '';
+            
+            switch(operation) {
+                case 'union':
+                    result = union(setA, setB);
+                    operationName = 'Union (A ∪ B)';
+                    mathNotation = 'A ∪ B = {x | x ∈ A or x ∈ B}';
+                    highlightUnion();
+                    break;
+                case 'intersection':
+                    result = intersection(setA, setB);
+                    operationName = 'Intersection (A ∩ B)';
+                    mathNotation = 'A ∩ B = {x | x ∈ A and x ∈ B}';
+                    highlightIntersection();
+                    break;
+                case 'difference':
+                    result = difference(setA, setB);
+                    operationName = 'Difference (A - B)';
+                    mathNotation = 'A - B = {x | x ∈ A and x ∉ B}';
+                    highlightDifference();
+                    break;
+                case 'symmetricDifference':
+                    result = symmetricDifference(setA, setB);
+                    operationName = 'Symmetric Difference (A △ B)';
+                    mathNotation = 'A △ B = (A - B) ∪ (B - A) = (A ∪ B) - (A ∩ B)';
+                    highlightSymmetricDifference();
+                    break;
+                case 'complementA':
+                    result = complement(setA, universalSet);
+                    operationName = 'Complement of A (A\')';
+                    mathNotation = 'A\' = {x | x ∈ U and x ∉ A}';
+                    highlightComplementA();
+                    break;
+                case 'complementB':
+                    result = complement(setB, universalSet);
+                    operationName = 'Complement of B (B\')';
+                    mathNotation = 'B\' = {x | x ∈ U and x ∉ B}';
+                    highlightComplementB();
+                    break;
+            }
+            
+            // Update display
+            document.getElementById('operation-type').textContent = operationName;
+            document.getElementById('math-notation').textContent = mathNotation;
+            document.getElementById('setA-display').textContent = '{' + Array.from(setA).join(', ') + '}';
+            document.getElementById('setB-display').textContent = '{' + Array.from(setB).join(', ') + '}';
+            document.getElementById('result-display').textContent = '{' + Array.from(result).join(', ') + '}';
+            document.getElementById('cardinality').textContent = result.size;
+        }
+        
+        // Set operations functions
+        function parseSet(input) {
+            if (!input.trim()) return new Set();
+            
+            return new Set(
+                input.split(',')
+                    .map(item => item.trim())
+                    .filter(item => item !== '')
+            );
+        }
+        
+        function union(setA, setB) {
+            const result = new Set(setA);
+            for (const elem of setB) {
+                result.add(elem);
+            }
+            return result;
+        }
+        
+        function intersection(setA, setB) {
+            const result = new Set();
+            for (const elem of setA) {
+                if (setB.has(elem)) {
+                    result.add(elem);
+                }
+            }
+            return result;
+        }
+        
+        function difference(setA, setB) {
+            const result = new Set(setA);
+            for (const elem of setB) {
+                result.delete(elem);
+            }
+            return result;
+        }
+        
+        function symmetricDifference(setA, setB) {
+            const unionSet = union(setA, setB);
+            const intersectionSet = intersection(setA, setB);
+            return difference(unionSet, intersectionSet);
+        }
+        
+        function complement(set, universalSet) {
+            return difference(universalSet, set);
+        }
+        
+        // Functions to highlight relevant areas in the Venn diagram
+        function resetHighlight() {
+            // Remove any existing highlight paths
+            const highlights = document.querySelectorAll('.result-area');
+            highlights.forEach(hl => hl.remove());
+        }
+        
+        function highlightUnion() {
+            resetHighlight();
+            
+            // Create a combined path for A ∪ B
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M 160,50 a 100,100 0 1,0 0,200 a 100,100 0 1,0 0,-200 M 240,50 a 100,100 0 1,0 0,200 a 100,100 0 1,0 0,-200 Z');
+            path.setAttribute('fill', 'var(--intersection)');
+            path.setAttribute('class', 'result-area');
+            svg.appendChild(path);
+        }
+        
+        function highlightIntersection() {
+            resetHighlight();
+            
+            // Create a path for the intersection
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M 200,84.7 a 100,100 0 0,0 0,130.6 a 100,100 0 0,0 0,-130.6');
+            path.setAttribute('fill', 'var(--intersection)');
+            path.setAttribute('class', 'result-area');
+            svg.appendChild(path);
+        }
+        
+        function highlightDifference() {
+            resetHighlight();
+            
+            // Create a path for A - B
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M 160,50 a 100,100 0 1,0 0,200 a 100,100 0 1,0 0,-200 M 200,84.7 a 100,100 0 0,1 0,130.6 a 100,100 0 0,1 0,-130.6 Z');
+            path.setAttribute('fill', 'var(--intersection)');
+            path.setAttribute('class', 'result-area');
+            svg.appendChild(path);
+        }
+        
+        function highlightSymmetricDifference() {
+            resetHighlight();
+            
+            // Create a path for A △ B
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M 160,50 a 100,100 0 1,0 0,200 a 100,100 0 1,0 0,-200 M 240,50 a 100,100 0 1,0 0,200 a 100,100 0 1,0 0,-200 M 200,84.7 a 100,100 0 0,0 0,130.6 a 100,100 0 0,0 0,-130.6 Z');
+            path.setAttribute('fill', 'var(--intersection)');
+            path.setAttribute('class', 'result-area');
+            svg.appendChild(path);
+        }
+        
+        function highlightComplementA() {
+            resetHighlight();
+            
+            // Create a path for A'
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M 10,10 h 380 v 280 h -380 z M 160,50 a 100,100 0 1,0 0,200 a 100,100 0 1,0 0,-200 Z');
+            path.setAttribute('fill', 'var(--intersection)');
+            path.setAttribute('class', 'result-area');
+            svg.appendChild(path);
+        }
+        
+        function highlightComplementB() {
+            resetHighlight();
+            
+            // Create a path for B'
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M 10,10 h 380 v 280 h -380 z M 240,50 a 100,100 0 1,0 0,200 a 100,100 0 1,0 0,-200 Z');
+            path.setAttribute('fill', 'var(--intersection)');
+            path.setAttribute('class', 'result-area');
+            svg.appendChild(path);
+        }
+        
+        // Tab functionality
+        function openTab(evt, tabName) {
+            // Hide all tab content
+            const tabContent = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabContent.length; i++) {
+                tabContent[i].classList.remove("active");
+            }
+            
+            // Remove active class from all tab buttons
+            const tabButtons = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove("active");
+            }
+            
+            // Show the specific tab content
+            document.getElementById(tabName).classList.add("active");
+            
+            // Add the active class to the button that opened the tab
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+</body>
+</html>
